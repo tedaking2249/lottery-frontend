@@ -1,0 +1,16 @@
+.official, dialog.announce {
+  text-align: center; background: #ffc531; color: #1c1545;
+  border: 6px solid #1c1545; border-radius: 32px; overflow-wrap: anywhere;
+}
+.official { grid-column: 1 / -1; padding: 24px 16px; min-width: 0; }
+.official h2, dialog.announce h2 { font-size: clamp(1.3rem, 4vw, 2.2rem); }
+.official p, dialog.announce p { margin: 8px 0; font-weight: 500; }
+.official .huge, dialog.announce .huge {
+  font: 800 min(10rem, calc(min(100vw, 1000px) / var(--len))) / 1.15 Unbounded, 'Trebuchet MS', sans-serif;
+  margin: 12px 0;
+}
+dialog.announce { width: min(820px, 94vw); padding: 40px 20px; overflow: hidden; }
+dialog.announce[open] { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+dialog.announce button { margin-top: 16px; padding: 12px 40px; background: #1c1545; color: #fff; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { dialog.announce[open] { animation: none; } }

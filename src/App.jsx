@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
+import Announcement from './Announcement.jsx';
 
 const PRESETS = [[1, 10], [1, 100], [1, 1000], [1, 10000]];
 const COLORS = ['#ffc531', '#ff5d73', '#17b890', '#3fa7ff', '#a78bfa'];
@@ -93,7 +94,7 @@ export default function App() {
   const [page, setPage] = useState(1);
   const [day, setDay] = useState('');
   const [busy, setBusy] = useState(false);
-  const [party, setParty] = useState(0);
+  const [popup, setPopup] = useState(null);
   const [status, setStatus] = useState({ type: '', text: 'Ready to draw' });
   const [selected, setSelected] = useState(null);
   const [theme, setTheme] = useState(() => load('theme', 'light'));
@@ -101,6 +102,7 @@ export default function App() {
   const pending = useRef(null); // kept after a failure so a retry cannot draw twice
   const stage = useRef(null);
   const dialog = useRef(null);
+  const seen = useRef(null); // newest draw already announced
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -113,11 +115,6 @@ export default function App() {
     const timer = setInterval(() => beep(520), 130);
     return () => clearInterval(timer);
   }, [busy, sound]);
-  useEffect(() => {
-    if (!party) return;
-    const timer = setTimeout(() => setParty(0), 3500);
-    return () => clearTimeout(timer);
-  }, [party]);
 
   const refresh = useCallback(async () => {
     const query = new URLSearchParams({ page, limit: 8 });
@@ -128,6 +125,7 @@ export default function App() {
     const [l, s, h] = await Promise.all([
       api('/draws/latest'), api('/statistics'), api(`/draws?${query}`),
     ]);
+    seen.current ??= l.data?.id ?? 0;
     setLatest(l.data);
     setStats(s.data);
     setHistory(h);
@@ -136,6 +134,22 @@ export default function App() {
   useEffect(() => {
     refresh().catch((e) => setStatus({ type: 'error', text: e.message }));
   }, [refresh]);
+
+  // Every open page checks for new draws, so all viewers see the announcement
+  useEffect(() => {
+    if (busy) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) refresh().catch(() => {});
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [busy, refresh]);
+
+  useEffect(() => {
+    if (busy || !latest || seen.current === null || latest.id <= seen.current) return;
+    seen.current = latest.id;
+    setPopup(latest);
+    if (sound) [523, 659, 784, 1047].forEach((f, i) => beep(f, i * 0.12, 0.3));
+  }, [latest, busy, sound]);
 
   const lo = Number(min);
   const hi = Number(max);
@@ -148,7 +162,7 @@ export default function App() {
     event.preventDefault();
     if (busy || invalid) return;
     setBusy(true);
-    setParty(0);
+    setPopup(null);
     setStatus({ type: '', text: 'Mixing the balls...' });
     if (sound) beep(520); // unlocks audio while handling the click
     if (pending.current?.minNumber !== lo || pending.current?.maxNumber !== hi)
@@ -160,9 +174,7 @@ export default function App() {
       ]);
       pending.current = null;
       setLatest(result.data);
-      setParty(result.data.id);
-      setStatus({ type: 'success', text: `Saved. ${result.data.winningNumber} wins!` });
-      if (sound) [523, 659, 784, 1047].forEach((f, i) => beep(f, i * 0.12, 0.3));
+      setStatus({ type: 'success', text: 'Winner saved' });
       setPage(1);
       setDay('');
       await refresh().catch(() =>
@@ -194,7 +206,9 @@ export default function App() {
       </header>
 
       <div className="stage" ref={stage}>
-        {party > 0 && <Confetti key={party} />}
+        <Announcement draw={latest} busy={busy} popup={popup} onClose={() => setPopup(null)}>
+          <Confetti key={popup?.id} />
+        </Announcement>
         <section className="machine">
           <Drum spinning={busy} />
           <Winner draw={latest} spinning={busy} />
