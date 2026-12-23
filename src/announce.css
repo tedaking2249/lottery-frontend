@@ -35,9 +35,33 @@ main .fields label { gap: 2px; }
 main .fields input { padding: 6px 12px; }
 main .draw { padding: 12px; }
 
+/* Phones: winner, drum and Draw button on one screen */
 @media (max-width: 800px) {
-  main .stage { grid-template-columns: 1fr; grid-template-areas: 'winner' 'drum' 'controls'; }
-  main .official .huge { font-size: min(6rem, calc(100vw / var(--len))); }
-  main .machine { padding: 14px; }
-  main .drum { width: min(240px, 100%); }
+  body main { padding: 8px 10px 40px; }
+  main header { margin-bottom: 6px; gap: 6px; }
+  main header h1 { font-size: 1.15rem; }
+  main nav { gap: 4px; flex-wrap: nowrap; }
+  main nav button { padding: 3px 8px; font-size: .75rem; }
+  main .stage { grid-template-columns: 1fr; grid-template-areas: 'winner' 'drum' 'controls'; gap: 6px; }
+  main .stage:fullscreen { padding: 8px; }
+  main .official { padding: 4px 8px; border-width: 4px; border-radius: 20px; }
+  main .official h2 { font-size: .95rem; }
+  main .official p { font-size: .75rem; }
+  main .official .huge { font-size: min(5rem, 11vh, calc(100vw / var(--len))); margin: 0; }
+  main .machine { padding: 6px; border-radius: 20px; }
+  main .drum { width: min(200px, 22vh); border-width: 5px; }
+  main .controls { padding: 8px 10px; gap: 6px; border-radius: 20px; }
+  main .presets { flex-wrap: nowrap; justify-content: center; gap: 4px; }
+  main .presets button { padding: 3px 8px; font-size: .75rem; white-space: nowrap; }
+  main .fields { gap: 8px; }
+  main .fields label { font-size: .8rem; }
+  main .fields input { padding: 3px 10px; font-size: 1rem; }
+  main .odds, main .status { font-size: .8rem; }
+  main .draw { padding: 9px; font-size: 1rem; }
+}
+
+/* Very short phones */
+@media (max-width: 800px) and (max-height: 680px) {
+  main .drum { width: 17vh; }
+  main .odds { display: none; }
 }
