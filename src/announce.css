@@ -14,3 +14,30 @@ dialog.announce[open] { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
 dialog.announce button { margin-top: 16px; padding: 12px 40px; background: #1c1545; color: #fff; }
 @keyframes pop { from { transform: scale(.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { dialog.announce[open] { animation: none; } }
+
+/* One-screen layout: drum on the left, winner and controls on the right */
+body main { max-width: 1200px; padding-top: 12px; }
+main header { margin-bottom: 12px; }
+main .stage { grid-template-columns: 1fr 1.25fr; grid-template-areas: 'drum winner' 'drum controls'; gap: 12px; }
+main .official { grid-area: winner; padding: 10px 14px; }
+main .official h2 { font-size: 1.3rem; }
+main .official p { margin: 0; font-size: .85rem; }
+main .official .huge {
+  font-size: min(8rem, 17vh, calc(52vw / var(--len))); line-height: 1.15; margin: 4px 0;
+}
+main .machine { grid-area: drum; }
+main .machine .winner, main .machine .caption { display: none; }
+main .drum { width: min(420px, 100%, 62vh); }
+main .controls { grid-area: controls; padding: 14px 20px; gap: 8px; }
+main .controls h2 { display: none; }
+main .presets button { padding: 4px 12px; }
+main .fields label { gap: 2px; }
+main .fields input { padding: 6px 12px; }
+main .draw { padding: 12px; }
+
+@media (max-width: 800px) {
+  main .stage { grid-template-columns: 1fr; grid-template-areas: 'winner' 'drum' 'controls'; }
+  main .official .huge { font-size: min(6rem, calc(100vw / var(--len))); }
+  main .machine { padding: 14px; }
+  main .drum { width: min(240px, 100%); }
+}
